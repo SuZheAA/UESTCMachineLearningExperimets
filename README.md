@@ -13,3 +13,11 @@ ID3, C4.5, and CART learned the same two-step rule from the loan examples. The t
 ![Learned loan decision tree with home ownership and employment as the two decision nodes](experiments/01-classical-ml/assets/loan-decision-tree.png)
 
 [Explore Experiment 01](experiments/01-classical-ml/) · [Perceptron code](perceptron_test.py) · [Decision tree code](DT_test/DecisionTree_entropy.py)
+
+## Experiment 02 · Neural Networks
+
+A NumPy multilayer perceptron reached **94.80%** test accuracy on ten-class MNIST. A PyTorch convolutional network reached **89.90%** on the 19,962-image CelebA smile classification test split after 32 epochs.
+
+![Training and validation loss and accuracy for the CelebA baseline](experiments/02-neural-networks/assets/celeba-history.png)
+
+[Explore Experiment 02](experiments/02-neural-networks/) · [NumPy MLP](experiments/02-neural-networks/neuralnet.py) · [PyTorch CNN](experiments/02-neural-networks/CNN.py)
