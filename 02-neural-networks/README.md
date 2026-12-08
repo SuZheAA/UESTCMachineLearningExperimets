@@ -1,6 +1,8 @@
 # Experiment 02 · Neural Networks
 
-[All experiments](../../)
+[All experiments](../README.md)
+
+Implement and check backpropagation in NumPy, then use PyTorch to train a convolutional network for smile detection and clothing classification.
 
 ## Handwritten digit classification with NumPy
 
@@ -38,21 +40,27 @@ The same CNN backbone with a ten-class output reached **80.95%** test accuracy a
 
 The device benchmark used the same 2,048 training images and 256 validation images with batch size 32. After one warm-up epoch, two timed epochs took **9.43 seconds** on an Intel Core i9-13900HX and **2.96 seconds** on an RTX 4060 Laptop GPU, a **3.19×** speedup for this workload.
 
-## Reproduce the experiment
+## Run the experiment
 
-From the repository root on Windows, create a Python 3.11 environment. Install a PyTorch and torchvision pair for your device. The CUDA runs used PyTorch 2.7.1 and torchvision 0.22.1 with CUDA 11.8. [PyTorch installation commands](https://pytorch.org/get-started/previous-versions/#v271)
+Start from the repository root. The following PowerShell commands use a dedicated Python 3.11 environment. Use the CPU wheel for a CPU-only setup or select the CUDA wheel for your device. The measured CUDA runs used PyTorch 2.7.1 and torchvision 0.22.1 with CUDA 11.8. [PyTorch installation commands](https://pytorch.org/get-started/previous-versions/#v271)
 
 ```powershell
+Set-Location 02-neural-networks
 py -3.11 -m venv .venv
 $python = (Resolve-Path '.venv/Scripts/python.exe').Path
 & $python -m pip install numpy pandas matplotlib
-# Select the torch and torchvision install command for your device.
-Set-Location experiments/02-neural-networks
+& $python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
 ```
+
+### Dataset setup
 
 - Save the ARFF file for OpenML dataset 554 as `52667` in this directory. [OpenML MNIST dataset](https://www.openml.org/search?id=554&type=data)
 - Place the aligned JPEGs in `celeba/img_align_celeba/`. In `celeba/`, also place `list_attr_celeba.txt`, `identity_CelebA.txt`, `list_bbox_celeba.txt`, `list_landmarks_align_celeba.txt`, and `list_eval_partition.txt`. [CelebA downloads](https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html) · [torchvision CelebA loader](https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.CelebA.html)
 - Fashion-MNIST downloads on its first run. [torchvision Fashion-MNIST loader](https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.FashionMNIST.html)
+
+### Training and evaluation
+
+The CelebA command with `--record-at 32` saves test results at both epoch 32 and epoch 40. The CNN selects CUDA when available and uses the CPU otherwise. Each output directory contains the epoch metrics, test accuracy, and plots.
 
 ```powershell
 & $python test_neural_network.py --output-dir results
@@ -64,7 +72,9 @@ Set-Location experiments/02-neural-networks
 & $python CNN.py --dataset fashion --device cpu --epochs 5 --batch-size 64 --cpu-threads 8 --output-dir results/fashion
 ```
 
-For the device benchmark, run the command once with `cpu` and once with `cuda`, and add the times printed for epochs 2 and 3.
+### CPU and GPU timing
+
+Run the benchmark once on CPU and once on CUDA, using the same data subset. The first epoch warms up the device. Add the times printed for epochs 2 and 3 to reproduce the comparison.
 
 ```powershell
 & $python CNN.py --device cpu --epochs 3 --train-size 2048 --valid-size 256 --test-size 1024 --output-dir results/benchmark_cpu

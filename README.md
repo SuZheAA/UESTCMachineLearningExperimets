@@ -1,23 +1,32 @@
 # UESTC Machine Learning Experiments
 
-A growing collection of machine learning implementations, benchmarks, and visual demos from coursework at the University of Electronic Science and Technology of China.
+Two coursework experiments from the University of Electronic Science and Technology of China. Each experiment has its own source code, figures, dataset instructions, and commands for reproducing the results with Python 3.11.
 
-## Experiment 01 · Classical Machine Learning
+## Experiments
 
-Can a single linear classifier tell whether a handwritten digit is below 5? On **10,000 held-out MNIST images**, the NumPy perceptron reached **81.72%** accuracy and the scikit-learn baseline reached **82.25%**.
+| Directory | What it covers | Measured results |
+| --- | --- | --- |
+| [01 · Classical Machine Learning](01-classical-ml/README.md) | NumPy and scikit-learn perceptrons for binary MNIST classification. ID3, C4.5, and CART for a loan approval dataset. | **81.72%** and **82.25%** MNIST test accuracy. All three decision trees fit **15 of 15** loan examples. |
+| [02 · Neural Networks](02-neural-networks/README.md) | A NumPy multilayer perceptron for ten-class MNIST, and PyTorch CNNs for CelebA smile detection and Fashion-MNIST. | **94.80%** MNIST test accuracy, **89.90%** for the 32-epoch CelebA baseline, and **80.95%** on Fashion-MNIST. |
 
-![Ten MNIST test examples and a test accuracy comparison of the NumPy and scikit-learn perceptrons](experiments/01-classical-ml/assets/mnist-benchmark.png)
+Experiment 01 groups MNIST digits into 0–4 and 5–9. Experiment 02 predicts the digit itself, using a separate split. The accuracy values refer to their respective tasks and test sets.
 
-ID3, C4.5, and CART learned the same two-step rule from the loan examples. The tree first checks home ownership, then employment for applicants who do not own a home.
+## Repository layout
 
-![Learned loan decision tree with home ownership and employment as the two decision nodes](experiments/01-classical-ml/assets/loan-decision-tree.png)
+```text
+01-classical-ml/
+  DT_test/           Decision tree implementations, tests, and visualization
+  assets/            Perceptron benchmark and loan decision tree
+  perceptron_*.py    NumPy and scikit-learn training scripts
+  requirements.txt   Experiment 01 dependencies
+  README.md          Results, dataset setup, and commands
+02-neural-networks/
+  assets/            MNIST, CelebA, and Fashion-MNIST training curves
+  neuralnet.py       NumPy model and backpropagation
+  test_neural_network.py  MNIST training and evaluation
+  CNN.py                  CelebA and Fashion-MNIST training and evaluation
+  img_processing.py       Image augmentation demo
+  README.md          Results, dataset setup, and commands
+```
 
-[Explore Experiment 01](experiments/01-classical-ml/) · [Perceptron code](perceptron_test.py) · [Decision tree code](DT_test/DecisionTree_entropy.py)
-
-## Experiment 02 · Neural Networks
-
-A NumPy multilayer perceptron reached **94.80%** test accuracy on ten-class MNIST. A PyTorch convolutional network reached **89.90%** on the 19,962-image CelebA smile classification test split after 32 epochs.
-
-![Training and validation loss and accuracy for the CelebA baseline](experiments/02-neural-networks/assets/celeba-history.png)
-
-[Explore Experiment 02](experiments/02-neural-networks/) · [NumPy MLP](experiments/02-neural-networks/neuralnet.py) · [PyTorch CNN](experiments/02-neural-networks/CNN.py)
+To reproduce a run, open the README for that experiment and run its commands from the listed directory. The dataset inputs and generated outputs go inside the corresponding experiment directory.
