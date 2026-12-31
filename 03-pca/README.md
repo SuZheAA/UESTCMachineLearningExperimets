@@ -1,16 +1,16 @@
-# 主成分分析（PCA）方法研究报告
+# Principal Component Analysis (PCA) Study
 
-[阅读图文报告（PDF，16 页）](report.pdf) · [返回课程目录](../README.md)
+[Read the illustrated report (PDF, 16 pages, in Chinese)](report.pdf) · [All experiments](../README.md)
 
-保留更多主成分，手写数字会更清晰，分类器也会认得更准吗？在 MNIST 测试集上，从 87 维增加到 154 维后，重构均方误差下降了 **49.7%**。分类器改变了 476 个预测，其中 179 个由错转对，182 个由对转错，另外 115 个仍然错误。最终只少答对了 3 张。
+Keeping more principal components makes handwritten digits look sharper, but does it also help a classifier recognize them? On the MNIST test set, going from 87 to 154 components cut the mean squared reconstruction error by **49.7%**. The classifier changed 476 predictions: 179 went from wrong to right, 182 went from right to wrong, and the other 115 stayed wrong. The net result was just 3 fewer correct answers.
 
-![同一组测试样本的原图与 10、87、154 维重构](figures/digits.png)
+![The same test samples shown as originals and as reconstructions from 10, 87, and 154 components](figures/digits.png)
 
-## 维数与任务表现
+## Dimensionality and task performance
 
-用 60,000 张训练图像拟合 PCA，在 10,000 张测试图像上评估。每张图像有 784 个像素，像素值除以 255 后减去训练集均值。所有维数都使用同一套多输出岭回归分类器，784 维对照组直接使用原始像素特征。
+PCA is fitted on 60,000 training images and evaluated on 10,000 test images. Each image has 784 pixels. Pixel values are divided by 255, then the training set mean is subtracted. Every row uses the same multi-output ridge regression classifier, and the 784-dimensional control uses the raw pixel features directly.
 
-| 保留维数 | 训练累计方差贡献率 | 测试像素均方误差 | 测试分类准确率 |
+| Components kept | Cumulative explained variance (training) | Pixel mean squared error (test) | Classification accuracy (test) |
 | ---: | ---: | ---: | ---: |
 | 2 | 16.80% | 0.055669 | 32.48% |
 | 10 | 48.81% | 0.034074 | 71.75% |
@@ -20,13 +20,13 @@
 | 331 | 99.00% | 0.000661 | 86.00% |
 | 784 | 100.00% | 0.000000 | 86.04% |
 
-不同任务对维数的要求也不同。加入标准差为 0.25 的高斯噪声后，按训练特征值与噪声方差选出 90 个方向，重构误差从 0.06253 降到 0.01350。若只保留 9 维，利用标签的正则化 LDA 达到 86.04% 的分类准确率，同维 PCA 为 70.30%。
+Different tasks also call for different numbers of dimensions. After adding Gaussian noise with a standard deviation of 0.25, comparing the training eigenvalues with the noise variance selects 90 directions, which lowers the reconstruction error from 0.06253 to 0.01350. With only 9 dimensions, regularized LDA, which uses the labels, reaches 86.04% classification accuracy, compared with 70.30% for PCA.
 
-## 复现实验
+## Reproduce the experiments
 
-使用 Python 3.11。将实验一的 `mnist_train.csv` 和 `mnist_test.csv` 放在 [01-classical-ml](../01-classical-ml/) 下。原始 CSV 无表头，每行依次为一个 0–9 标签和 784 个像素值。请保留原始行序，图中的示例取自测试集前十张。
+Use Python 3.11. Place `mnist_train.csv` and `mnist_test.csv` from Experiment 01 in [01-classical-ml](../01-classical-ml/). The original CSV files have no header, and each row holds a label from 0 to 9 followed by 784 pixel values. Keep the original row order, because the examples in the figures are the first ten test images.
 
-在仓库根目录运行以下命令。
+Run the following commands from the repository root.
 
 ```sh
 cd 03-pca
@@ -35,15 +35,17 @@ python baseline.py
 python experiments.py --figures output
 ```
 
-- [baseline.py](baseline.py) 复算表 1、方差阈值和逐样本预测变化。
-- [experiments.py](experiments.py) 增加投影、混淆矩阵、去噪和 LDA 对比。省略 `--figures output` 时只打印结果。
-- 两个脚本都支持 `--data` 指定 CSV 所在目录。绘图时可用 `--font` 指定中文字体文件，如 `python experiments.py --data ../01-classical-ml --figures output --font /path/to/font.ttc`。不同字体可能影响排版。
+- [baseline.py](baseline.py) recomputes Table 1 of the report, the variance thresholds, and the per-sample prediction changes.
+- [experiments.py](experiments.py) adds projections, confusion matrices, denoising, and the LDA comparison. Without `--figures output`, it only prints the results.
+- Both scripts accept `--data` to set the directory containing the CSV files. When generating figures, use `--font` to specify a Chinese font file, for example `python experiments.py --data ../01-classical-ml --figures output --font /path/to/font.ttc`. Different fonts may affect the layout.
 
-## 插图索引
+## Figure index
 
-| 主题 | 报告原图 |
+The text in the figures is in Chinese.
+
+| Topic | Figures from the report |
 | --- | --- |
-| 数学原理 | [1 投影与残差](figures/geo.png) · [2 矩阵分解](figures/svd.png) · [3 方差贡献率](figures/scree.png) |
-| 算法与重构 | [4 训练流程](figures/flow.png) · [5 重构与分类](figures/paths.png) · [6 数字重构](figures/digits.png) |
-| 类别差异 | [7 主轴变化](figures/axes.png) · [8 二维投影](figures/scatter.png) · [9 混淆矩阵与召回率](figures/conf.png) |
-| 方法比较 | [10 图像去噪](figures/noise.png) · [11 PCA 与 LDA](figures/lda.png) · [12 自编码器示意图](figures/ae.png) |
+| Mathematical principles | [1 Projection and residual](figures/geo.png) · [2 Matrix decomposition](figures/svd.png) · [3 Explained variance ratio](figures/scree.png) |
+| Algorithm and reconstruction | [4 Training workflow](figures/flow.png) · [5 Reconstruction and classification](figures/paths.png) · [6 Digit reconstruction](figures/digits.png) |
+| Class differences | [7 Changes along the principal axes](figures/axes.png) · [8 Two-dimensional projection](figures/scatter.png) · [9 Confusion matrix and recall](figures/conf.png) |
+| Method comparison | [10 Image denoising](figures/noise.png) · [11 PCA and LDA](figures/lda.png) · [12 Autoencoder diagram](figures/ae.png) |
